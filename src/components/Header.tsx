@@ -92,8 +92,8 @@ export const Header = ({ pathname }: HeaderProps) => {
     { id: 'experience', href: onHome ? '#experience' : '/#experience', label: uiCopy.navExperience },
     { id: 'work', href: onHome ? '#highlights' : '/#highlights', label: uiCopy.navHighlights },
     { id: 'stack', href: onHome ? '#stack' : '/#stack', label: uiCopy.navStack },
-    { id: 'contact', href: onHome ? '#contact' : '/#contact', label: uiCopy.navContact },
     { id: 'blog', href: '/blog', label: uiCopy.navBlog },
+    { id: 'contact', href: onHome ? '#contact' : '/#contact', label: uiCopy.navContact },
   ] as const
 
   const updatePill = useCallback(() => {

@@ -13,8 +13,8 @@ export const Experience = () => {
   }
 
   return (
-    <SnapPage id="experience" roomy>
-      <SectionHeading index="02" title={uiCopy.sectionExperience} lead={uiCopy.experienceLead} />
+    <SnapPage id="experience">
+      <SectionHeading index="02" title={uiCopy.sectionExperience} />
 
       <ol>
         {experience.map((entry) => {
@@ -40,11 +40,8 @@ export const Experience = () => {
                 <span className="list-summary">{entry.summary}</span>
               </button>
               <ExpandPanel id={panelId} open={isOpen}>
-                <ul className="detail-list">
-                  {entry.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
+                <p className="detail-prose">{entry.narrative}</p>
+                <p className="detail-stack">{entry.stack.join(' · ')}</p>
               </ExpandPanel>
             </li>
           )

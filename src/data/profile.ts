@@ -16,7 +16,7 @@ export const profile = {
     'Web Media / Streaming',
   ],
   links: {
-    github: '',
+    github: 'https://github.com/intks',
     linkedin: '',
     email: '',
     cake: '',

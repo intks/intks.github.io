@@ -122,12 +122,6 @@ a {
   padding-bottom: 4.5rem;
 }
 
-@media (min-height: 760px) {
-  .snap-page-roomy {
-    padding-top: clamp(6.75rem, 18vh, 10.5rem);
-  }
-}
-
 @media (max-height: 700px) {
   .snap-page {
     padding-top: 5.15rem;
@@ -599,6 +593,11 @@ a {
   gap: 1rem;
 }
 
+.list-heading .meta {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .list-aside {
   display: flex;
   align-items: baseline;
@@ -653,20 +652,20 @@ a {
   overflow: hidden;
 }
 
-.detail-list {
-  margin: 0 0 0.85rem;
-  padding: 0;
-  list-style: none;
-}
-
-.detail-list li {
+.detail-prose {
+  margin: 0 0 0.55rem;
   color: var(--muted);
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
-.detail-list li + li {
-  margin-top: 0.28rem;
+.detail-stack {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
 }
 
 .blog-page {
@@ -737,15 +736,6 @@ a {
 .blog-back:hover,
 .blog-back:focus-visible {
   color: var(--ink);
-}
-
-.example-flag {
-  margin: 0 0 0.55rem;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .post-meta {
@@ -899,10 +889,6 @@ a {
   .snap-page {
     padding-top: 5.35rem;
     padding-bottom: 3.4rem;
-  }
-
-  .snap-page-roomy {
-    padding-top: 5.7rem;
   }
 
   .snap-page-hero {

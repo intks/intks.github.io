@@ -28,7 +28,7 @@ export const Highlights = () => {
 
   return (
     <SnapPage id="highlights">
-      <SectionHeading index="03" title={uiCopy.sectionHighlights} lead={uiCopy.highlightsLead} />
+      <SectionHeading index="03" title={uiCopy.sectionHighlights} />
 
       <div className="mb-2 flex flex-wrap gap-x-3.5 gap-y-1.5" role="toolbar" aria-label="Work filters">
         {highlightCategories.map((category) => (
@@ -65,11 +65,8 @@ export const Highlights = () => {
                 <span className="list-summary">{item.summary}</span>
               </button>
               <ExpandPanel id={panelId} open={isOpen}>
-                <ul className="detail-list">
-                  {item.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
+                <p className="detail-prose">{item.narrative}</p>
+                <p className="detail-stack">{item.stack.join(' · ')}</p>
               </ExpandPanel>
             </article>
           )
