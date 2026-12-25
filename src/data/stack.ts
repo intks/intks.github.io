@@ -6,33 +6,28 @@ export type StackRow = {
 
 export const stackRows: StackRow[] = [
   {
-    id: 'languages',
-    title: 'Languages',
-    line: 'TypeScript and JavaScript, with HTML and Sass.',
+    id: 'core',
+    title: 'Core',
+    line: 'TypeScript, JavaScript, HTML5, and CSS / Sass.',
   },
   {
-    id: 'interface',
-    title: 'Interface',
-    line: 'React and Next.js, and earlier Vue 2 and Nuxt 2.',
+    id: 'frameworks',
+    title: 'Frameworks',
+    line: 'React and Next.js, with earlier experience in Vue 2 and Nuxt 2.',
   },
   {
-    id: 'data',
-    title: 'Data',
-    line: 'TanStack Query for server state, after SWR; Vuex and Axios on the Vue apps.',
+    id: 'state-data',
+    title: 'State & Data',
+    line: 'TanStack Query, Zustand, Recoil, React Hook Form, Yup, Zod and Vuex.',
   },
   {
-    id: 'components',
-    title: 'Components',
-    line: 'Shared UI with MUI and Storybook, forms with React Hook Form, and visual building with CraftJS and dnd-kit.',
+    id: 'ui-design-systems',
+    title: 'UI & Design Systems',
+    line: 'MUI, Storybook, Craft.js, TanStack Virtual, and Tailwind CSS.',
   },
   {
-    id: 'media',
-    title: 'Media',
-    line: 'Live and on-demand playback with Shaka Player, Playcraft, and DRM.',
-  },
-  {
-    id: 'tooling',
-    title: 'Tooling',
-    line: 'Vite and Webpack builds, Lerna and Yarn Workspaces, and ESLint.',
+    id: 'tooling-testing',
+    title: 'Tooling & Testing',
+    line: 'Vite, Webpack, Lerna, Yarn Workspaces, Oxlint, ESLint, Jest, and Cypress.',
   },
 ]
