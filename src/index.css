@@ -663,6 +663,10 @@ a {
   line-height: 1.6;
 }
 
+.detail-copy > .detail-prose + .detail-prose {
+  margin-top: 0.75rem;
+}
+
 .detail-stack {
   margin: 0 0 0.85rem;
   color: var(--muted);
