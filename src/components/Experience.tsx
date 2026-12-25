@@ -40,7 +40,13 @@ export const Experience = () => {
                 <span className="list-summary">{entry.summary}</span>
               </button>
               <ExpandPanel id={panelId} open={isOpen}>
-                <p className="detail-prose">{entry.narrative}</p>
+                <div className="detail-copy space-y-3">
+                  {entry.narrative.map((paragraph) => (
+                    <p key={paragraph} className="detail-prose">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
                 <p className="detail-stack">{entry.stack.join(' · ')}</p>
               </ExpandPanel>
             </li>
