@@ -9,12 +9,22 @@ export type ExperienceEntry = {
 
 export const experience: ExperienceEntry[] = [
   {
+    id: 'tsmc',
+    company: 'TSMC',
+    period: '2025–Present',
+    summary: 'Web engineering.',
+    narrative: [
+      'Currently working on web engineering at TSMC.',
+    ],
+    stack: ['React', 'TypeScript'],
+  },
+  {
     id: 'kkcompany',
     company: 'KKCompany',
-    period: 'Nov 2022–Present',
+    period: 'Nov 2022–2025',
     summary: 'Senior Frontend Engineer · BlendVision AiM & One.',
     narrative: [
-      'Senior Frontend Engineer (Apr 2024–Present) on BlendVision AiM: built a Craft.js drag-and-drop content creation editor, reusable UI components including infinite scroll and hover interactions, and a batch-import flow for content permissions and bulk user management.',
+      'Senior Frontend Engineer (Apr 2024–2025) on BlendVision AiM: built a Craft.js drag-and-drop content creation editor, reusable UI components including infinite scroll and hover interactions, and a batch-import flow for content permissions and bulk user management.',
       'Frontend Engineer (Nov 2022–Mar 2024) on BlendVision One: developed frontend features for a live-streaming and media encoding platform, optimizing playback and integrating with media services.',
       'Created and maintained a shared UI component library, enforced linting and formatting rules, and designed a scalable monorepo structure for modular team development.',
     ],
