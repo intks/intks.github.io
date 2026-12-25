@@ -4,5 +4,4 @@ export type HighlightCategory =
   | 'architecture'
   | 'design-system'
   | 'media'
-  | 'security'
   | 'tooling'

@@ -14,7 +14,7 @@ export const experience: ExperienceEntry[] = [
     period: '2022–2025',
     summary: 'Content, learning, and Showroom playback.',
     narrative:
-      'The work covered an enterprise content and learning platform: CXM forms for quizzes, assignments, and feedback, with drag-sort for up to 20 questions, and a builder whose versions were managed through ComponentVersionManager. Showroom handled live and on-demand playback with embed iframes, DRM, device limits, and heartbeat, using Shaka Player, five-second status polling, and an event data flow; Playcraft 2.22.0 and later added PSE AI Saving and AI Enhance. Permission import accepted CSV and XLSX with Yup validation, batches of 50, and partial import, Microsoft sign-in used OAuth 2.0 Authorization Code with PKCE, and the shared Web-UI moved from SWR to TanStack Query under a strict TypeScript config.',
+      'The work covered an enterprise content and learning platform: CXM forms for quizzes, assignments, and feedback, with drag-sort for up to 20 questions, and a builder whose versions were managed through ComponentVersionManager. Showroom handled live and on-demand playback with embed iframes, DRM, device limits, and heartbeat, using Shaka Player, five-second status polling, and an event data flow; Playcraft 2.22.0 and later added PSE AI Saving and AI Enhance. Permission import accepted CSV and XLSX with Yup validation, batches of 50, and partial import, while the shared Web-UI moved from SWR to TanStack Query under a strict TypeScript config.',
     stack: ['React', 'TypeScript', 'TanStack Query', 'MUI', 'Shaka Player'],
   },
   {
