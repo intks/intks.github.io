@@ -18,7 +18,7 @@ export const stackRows: StackRow[] = [
   {
     id: 'state-data',
     title: 'State & Data',
-    line: 'TanStack Query, Zustand, Recoil, React Hook Form, Yup, and Vuex.',
+    line: 'TanStack Query, Zustand, Recoil, React Hook Form, Yup, Zod and Vuex.',
   },
   {
     id: 'ui-design-systems',
