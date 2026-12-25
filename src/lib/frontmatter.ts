@@ -8,7 +8,7 @@ export type PostFrontmatter = {
 
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/
 
-const stripQuotes = (value: string) => value.replace(/^['"]|['"]$/g, '').trim()
+const stripQuotes = (value: string) => value.trim().replace(/^['"]|['"]$/g, '').trim()
 
 const parseTags = (value: string, blockLines: string[]) => {
   if (blockLines.length > 0) {

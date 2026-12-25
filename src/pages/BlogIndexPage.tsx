@@ -58,7 +58,7 @@ export const BlogIndexPage = () => {
             ))}
           </div>
         ) : (
-          <p className="blog-empty">{uiCopy.blogEmpty}</p>
+          <p className="blog-empty">{posts.length === 0 ? uiCopy.blogEmpty : uiCopy.blogFilterEmpty}</p>
         )}
       </div>
     </main>

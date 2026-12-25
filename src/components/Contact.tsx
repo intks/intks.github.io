@@ -7,7 +7,7 @@ export const Contact = () => {
   const links = getPublicContactLinks()
 
   return (
-    <SnapPage id="contact" roomy>
+    <SnapPage id="contact">
       <SectionHeading index="05" title={uiCopy.sectionContact} />
 
       {links.length > 0 ? (
@@ -28,12 +28,11 @@ export const Contact = () => {
         <p className="text-[13.5px] text-[var(--muted)]">{uiCopy.contactEmpty}</p>
       )}
 
-      <footer className="mt-12 border-t border-[var(--line)] pt-5 text-[13px] text-[var(--muted)]">
+      <footer className="mt-10 border-t border-[var(--line)] pt-5 text-[13px] text-[var(--muted)]">
         <p>
           {profile.name} · {profile.role}
         </p>
         <p className="footer-handle">{profile.handle}</p>
-        <p className="mt-1.5">{uiCopy.footerNote}</p>
       </footer>
     </SnapPage>
   )

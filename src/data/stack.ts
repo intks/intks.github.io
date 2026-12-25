@@ -1,53 +1,38 @@
-export type StackGroup = {
-  id: string
-  title: string
-  items: string[]
-}
-
-export type DomainItem = {
+export type StackRow = {
   id: string
   title: string
   line: string
 }
 
-export const stackGroups: StackGroup[] = [
+export const stackRows: StackRow[] = [
   {
     id: 'languages',
     title: 'Languages',
-    items: ['JavaScript', 'TypeScript', 'HTML', 'CSS / Sass'],
+    line: 'TypeScript and JavaScript, with HTML and Sass.',
   },
   {
-    id: 'frameworks',
-    title: 'Frameworks',
-    items: ['React', 'Next.js', 'Vue 2', 'Nuxt 2'],
+    id: 'interface',
+    title: 'Interface',
+    line: 'React and Next.js, and earlier Vue 2 and Nuxt 2.',
   },
   {
-    id: 'state',
+    id: 'data',
     title: 'Data',
-    items: ['TanStack Query', 'SWR', 'Vuex', 'Axios'],
+    line: 'TanStack Query for server state, after SWR; Vuex and Axios on the Vue apps.',
   },
   {
-    id: 'ui',
-    title: 'UI',
-    items: ['MUI', 'Storybook', 'React Hook Form', 'CraftJS', 'dnd-kit'],
+    id: 'components',
+    title: 'Components',
+    line: 'Shared UI with MUI and Storybook, forms with React Hook Form, and visual building with CraftJS and dnd-kit.',
   },
   {
     id: 'media',
     title: 'Media',
-    items: ['Shaka Player', 'Playcraft', 'DRM', 'Live / VOD'],
+    line: 'Live and on-demand playback with Shaka Player, Playcraft, and DRM.',
   },
   {
     id: 'tooling',
     title: 'Tooling',
-    items: ['Vite', 'Webpack', 'Lerna', 'Yarn Workspaces', 'ESLint'],
+    line: 'Vite and Webpack builds, Lerna and Yarn Workspaces, and ESLint.',
   },
-]
-
-export const domains: DomainItem[] = [
-  { id: 'react', title: 'React', line: 'Next.js, Query, hooks, composition' },
-  { id: 'architecture', title: 'Architecture', line: 'Features that change together stay together' },
-  { id: 'design', title: 'Component design', line: 'Hooks for data, containers for composition' },
-  { id: 'typescript', title: 'TypeScript', line: 'Strict TSConfig, Zod at the boundary' },
-  { id: 'security', title: 'Security', line: 'SSO, permissions, DOMPurify, iframe policy' },
-  { id: 'media', title: 'Media', line: 'Live / VOD, DRM, player events' },
 ]

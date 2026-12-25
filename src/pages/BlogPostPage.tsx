@@ -28,7 +28,6 @@ export const BlogPostPage = ({ slug }: BlogPostPageProps) => {
   }
 
   const html = renderMarkdown(post.content)
-  const isExample = post.tags.includes('Example')
 
   const handleProseClick = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target
@@ -57,7 +56,6 @@ export const BlogPostPage = ({ slug }: BlogPostPageProps) => {
           <AppLink href="/blog" className="blog-back">
             {uiCopy.backToBlog}
           </AppLink>
-          {isExample ? <p className="example-flag">{uiCopy.exampleFlag}</p> : null}
           <h1 className="post-title">{post.title}</h1>
           <p className="post-meta">
             {formatPostDate(post.date)} · {post.readingMinutes} min read

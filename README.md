@@ -42,7 +42,7 @@ Write the article here.
 
 Supported frontmatter: `title`, `date`, `summary`, `tags`, and optional `draft`. Set `draft: true` to hide a post from the public list.
 
-The included `example-writing-with-markdown.md` is a labeled template, not a personal article. Replace it or leave it until the first real post is ready.
+Until the first post is added, `/blog` shows an empty state.
 
 Markdown supports headings, paragraphs, lists, inline code, fenced code blocks, blockquotes, and links. Reading time is estimated from the post body.
 
@@ -52,7 +52,7 @@ Fill these fields in `src/data/profile.ts` when they are ready to publish:
 
 ```ts
 links: {
-  github: '',
+  github: 'https://github.com/intks',
   linkedin: '',
   email: '',
   cake: '',
