@@ -65,7 +65,13 @@ export const Highlights = () => {
                 <span className="list-summary">{item.summary}</span>
               </button>
               <ExpandPanel id={panelId} open={isOpen}>
-                <p className="detail-prose">{item.narrative}</p>
+                <div className="detail-copy space-y-3">
+                  {item.narrative.map((paragraph) => (
+                    <p key={paragraph} className="detail-prose">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
                 <p className="detail-stack">{item.stack.join(' · ')}</p>
               </ExpandPanel>
             </article>
