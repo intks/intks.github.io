@@ -7,6 +7,7 @@ import { readInkThemeColors } from './theme'
 import type { InkPointer, InkQuality } from './types'
 
 const IDLE_FORM_MS = 2800
+const LAYOUT_SETTLE_MS = 800
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION_QUERY).matches
@@ -145,11 +146,13 @@ const mountAnimatedInk = (host: HTMLElement) => {
   void waitForInkFont().then(() => {
     if (!disposed) {
       applyTargets()
-      if (prefersReducedMotion()) {
-        engine?.drawSettled()
-      }
     }
   })
+  const settleTimer = window.setTimeout(() => {
+    if (!disposed) {
+      applyTargets()
+    }
+  }, LAYOUT_SETTLE_MS)
 
   const stopLoop = () => {
     running = false
@@ -264,6 +267,7 @@ const mountAnimatedInk = (host: HTMLElement) => {
 
   return () => {
     disposed = true
+    window.clearTimeout(settleTimer)
     stopLoop()
     pointerTracker.dispose()
     resizeObserver.disconnect()
@@ -303,6 +307,9 @@ const mountReducedMotionInk = (host: HTMLElement) => {
   void waitForInkFont().then(() => {
     drawStatic()
   })
+  const settleTimer = window.setTimeout(() => {
+    drawStatic()
+  }, LAYOUT_SETTLE_MS)
 
   const resizeObserver = new ResizeObserver(() => {
     engine.resize()
@@ -320,6 +327,7 @@ const mountReducedMotionInk = (host: HTMLElement) => {
   })
 
   return () => {
+    window.clearTimeout(settleTimer)
     resizeObserver.disconnect()
     themeObserver.disconnect()
     engine.dispose()

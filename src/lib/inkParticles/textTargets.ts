@@ -1,24 +1,225 @@
-import { profile } from '../../data/profile'
 import type { InkTargets } from './types'
 
 const SAMPLE_ALPHA = 72
+const WIDE_BREAKPOINT = 768
+const MARK_PADDING = 18
+const MIN_DESKTOP_MARK = 72
+const MIN_MOBILE_GAP = 58
+const MIN_MOBILE_MARK = 36
 
-const readHeroFont = () => {
-  const heroName = document.querySelector('.hero-name')
-  if (!(heroName instanceof HTMLElement)) {
-    return {
-      family: '"IBM Plex Sans", "Segoe UI", sans-serif',
-      weight: '500',
-      size: 72,
-    }
+type Rect = {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
+type MarkPlacement = {
+  x: number
+  y: number
+  size: number
+}
+
+const toLocalRect = (rect: DOMRect, hostRect: DOMRect): Rect | null => {
+  if (rect.width <= 0 || rect.height <= 0) {
+    return null
   }
 
-  const styles = getComputedStyle(heroName)
   return {
-    family: styles.fontFamily || '"IBM Plex Sans", "Segoe UI", sans-serif',
-    weight: styles.fontWeight || '500',
-    size: Number.parseFloat(styles.fontSize) || 72,
+    left: rect.left - hostRect.left,
+    top: rect.top - hostRect.top,
+    right: rect.right - hostRect.left,
+    bottom: rect.bottom - hostRect.top,
   }
+}
+
+const readLocalRect = (node: Element | null, hostRect: DOMRect): Rect | null => {
+  if (!(node instanceof HTMLElement)) {
+    return null
+  }
+
+  return toLocalRect(node.getBoundingClientRect(), hostRect)
+}
+
+const readTextRect = (node: Element | null, hostRect: DOMRect): Rect | null => {
+  if (!(node instanceof HTMLElement)) {
+    return null
+  }
+
+  const range = document.createRange()
+  range.selectNodeContents(node)
+  const textRect = toLocalRect(range.getBoundingClientRect(), hostRect)
+  return textRect ?? readLocalRect(node, hostRect)
+}
+
+const unionRects = (rects: Array<Rect | null>): Rect | null => {
+  const valid = rects.filter((rect): rect is Rect => rect !== null)
+  if (valid.length === 0) {
+    return null
+  }
+
+  return valid.reduce((union, rect) => ({
+    left: Math.min(union.left, rect.left),
+    top: Math.min(union.top, rect.top),
+    right: Math.max(union.right, rect.right),
+    bottom: Math.max(union.bottom, rect.bottom),
+  }))
+}
+
+const expandRect = (rect: Rect, padding: number): Rect => ({
+  left: rect.left - padding,
+  top: rect.top - padding,
+  right: rect.right + padding,
+  bottom: rect.bottom + padding,
+})
+
+const overlaps = (a: Rect, b: Rect) =>
+  a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+
+const markBox = (placement: MarkPlacement): Rect => ({
+  left: placement.x - placement.size / 2,
+  top: placement.y - placement.size / 2,
+  right: placement.x + placement.size / 2,
+  bottom: placement.y + placement.size / 2,
+})
+
+const collectHeroExclusions = (host: HTMLElement, hostRect: DOMRect) => {
+  const hero = host.parentElement
+  const kicker = hero?.querySelector('.hero-kicker') ?? null
+  const name = hero?.querySelector('.hero-name') ?? null
+  const lead = hero?.querySelector('.hero-lead') ?? null
+  const textGlyphs = unionRects([
+    readTextRect(kicker, hostRect),
+    readTextRect(name, hostRect),
+    readTextRect(lead, hostRect),
+  ])
+  const textElements = unionRects([
+    readLocalRect(kicker, hostRect),
+    readLocalRect(name, hostRect),
+    readLocalRect(lead, hostRect),
+  ])
+  const textBlock =
+    textGlyphs && textElements
+      ? {
+          left: textGlyphs.left,
+          top: Math.min(textGlyphs.top, textElements.top),
+          right: textGlyphs.right,
+          bottom: Math.max(textGlyphs.bottom, textElements.bottom),
+        }
+      : (textGlyphs ?? textElements)
+  const scrollCue = readLocalRect(hero?.querySelector('.scroll-cue') ?? null, hostRect)
+  const pageIndicator = readLocalRect(document.querySelector('.page-indicator'), hostRect)
+  const navDock = readLocalRect(document.querySelector('.nav-dock'), hostRect)
+
+  return {
+    textBlock,
+    scrollCue,
+    pageIndicator,
+    navDock,
+    exclusions: [textBlock, scrollCue, pageIndicator, navDock]
+      .filter((rect): rect is Rect => rect !== null)
+      .map((rect) => expandRect(rect, MARK_PADDING)),
+    ambientExclusions: [textElements ?? textBlock, scrollCue, pageIndicator, navDock]
+      .filter((rect): rect is Rect => rect !== null)
+      .map((rect) => expandRect(rect, MARK_PADDING)),
+  }
+}
+
+export const readInkExclusionRects = (host: HTMLElement) => {
+  const hostRect = host.getBoundingClientRect()
+  return collectHeroExclusions(host, hostRect).ambientExclusions
+}
+
+const chooseDesktopPlacement = (
+  width: number,
+  height: number,
+  textBlock: Rect | null,
+  pageIndicator: Rect | null,
+  scrollCue: Rect | null,
+): MarkPlacement | null => {
+  const leftBound = (textBlock?.right ?? width * 0.42) + 28
+  const rightBound = (pageIndicator?.left ?? width - 28) - 20
+  const topBound = 88
+  const bottomBound = (scrollCue?.top ?? height - 36) - 20
+  const availableWidth = rightBound - leftBound
+  const availableHeight = bottomBound - topBound
+  const size = Math.min(availableWidth * 0.62, availableHeight * 0.46, 210)
+
+  if (size < MIN_DESKTOP_MARK || availableWidth < MIN_DESKTOP_MARK) {
+    return null
+  }
+
+  return {
+    x: leftBound + availableWidth / 2,
+    y: Math.min(Math.max(height / 2, topBound + size / 2), bottomBound - size / 2),
+    size,
+  }
+}
+
+const chooseMobilePlacement = (
+  width: number,
+  textBlock: Rect | null,
+  navDock: Rect | null,
+): MarkPlacement | null => {
+  const gapTop = (navDock?.bottom ?? 56) + 10
+  const gapBottom = (textBlock?.top ?? 180) - 12
+  const gap = gapBottom - gapTop
+
+  if (gap < MIN_MOBILE_GAP) {
+    return null
+  }
+
+  const size = Math.min(gap - 8, width * 0.22, 78)
+  if (size < MIN_MOBILE_MARK) {
+    return null
+  }
+
+  return {
+    x: width / 2,
+    y: gapTop + gap / 2,
+    size,
+  }
+}
+
+const drawRoundedRect = (
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+) => {
+  const corner = Math.min(radius, width / 2, height / 2)
+  context.beginPath()
+  context.moveTo(x + corner, y)
+  context.arcTo(x + width, y, x + width, y + height, corner)
+  context.arcTo(x + width, y + height, x, y + height, corner)
+  context.arcTo(x, y + height, x, y, corner)
+  context.arcTo(x, y, x + width, y, corner)
+  context.closePath()
+  context.fill()
+}
+
+const drawLogoMark = (
+  context: CanvasRenderingContext2D,
+  placement: MarkPlacement,
+) => {
+  const markWidth = 10.35
+  const markHeight = 16
+  const scale = placement.size / markHeight
+  const originX = placement.x - (markWidth * scale) / 2
+  const originY = placement.y - placement.size / 2
+  const mapX = (value: number) => originX + (value - 11.75) * scale
+  const mapY = (value: number) => originY + (value - 8) * scale
+
+  context.fillStyle = '#ffffff'
+  context.beginPath()
+  context.arc(mapX(14), mapY(10.25), 2.25 * scale, 0, Math.PI * 2)
+  context.fill()
+  drawRoundedRect(context, mapX(12), mapY(14.75), 4 * scale, 9.25 * scale, 2 * scale)
+  context.beginPath()
+  context.arc(mapX(20.25), mapY(22), 1.85 * scale, 0, Math.PI * 2)
+  context.fill()
 }
 
 const collectInkPixels = (image: ImageData, step: number) => {
@@ -46,6 +247,38 @@ const shuffleInPlace = <T,>(items: T[]) => {
   }
 }
 
+const fillAmbientTargets = (
+  data: Float32Array,
+  particleCount: number,
+  width: number,
+  height: number,
+  exclusions: Rect[],
+) => {
+  for (let index = 0; index < particleCount; index += 1) {
+    const offset = index * 4
+    let x = Math.random() * width
+    let y = Math.random() * height
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      if (!pointHitsExclusion(x, y, exclusions)) {
+        break
+      }
+      x = Math.random() * width
+      y = Math.random() * height
+    }
+
+    data[offset] = x / width
+    data[offset + 1] = y / height
+    data[offset + 2] = 0
+    data[offset + 3] = Math.random()
+  }
+}
+
+const pointHitsExclusion = (x: number, y: number, exclusions: Rect[]) =>
+  exclusions.some(
+    (rect) => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom,
+  )
+
 export const sampleInkTextTargets = (
   host: HTMLElement,
   particleCount: number,
@@ -59,54 +292,38 @@ export const sampleInkTextTargets = (
   const data = new Float32Array(particleCount * 4)
 
   if (!context) {
-    fillAmbientTargets(data, particleCount)
+    fillAmbientTargets(data, particleCount, width, height, [])
     return { data, textCount: 0 }
   }
 
-  const font = readHeroFont()
-  let fontSize = Math.min(font.size * 1.16, width * 0.22, height * 0.22)
+  const hostRect = host.getBoundingClientRect()
+  const layout = collectHeroExclusions(host, hostRect)
+  const placement =
+    width >= WIDE_BREAKPOINT
+      ? chooseDesktopPlacement(width, height, layout.textBlock, layout.pageIndicator, layout.scrollCue)
+      : chooseMobilePlacement(width, layout.textBlock, layout.navDock)
+
+  if (!placement || layout.exclusions.some((rect) => overlaps(markBox(placement), rect))) {
+    fillAmbientTargets(data, particleCount, width, height, layout.ambientExclusions)
+    return { data, textCount: 0 }
+  }
+
   context.clearRect(0, 0, width, height)
-  context.fillStyle = '#ffffff'
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  context.font = `${font.weight} ${fontSize}px ${font.family}`
+  drawLogoMark(context, placement)
 
-  const heroName = host.parentElement?.querySelector('.hero-name')
-  let textX = width * 0.5
-  let textY = height * 0.5
-  let maxTextWidth = Math.max(48, width - 28)
-
-  if (heroName instanceof HTMLElement) {
-    const hostRect = host.getBoundingClientRect()
-    const range = document.createRange()
-    range.selectNodeContents(heroName)
-    const textRect = range.getBoundingClientRect()
-    const nameRect = textRect.width > 0 ? textRect : heroName.getBoundingClientRect()
-    const localLeft = nameRect.left - hostRect.left
-    const localRight = nameRect.right - hostRect.left
-    textX = localLeft + nameRect.width / 2
-    textY = nameRect.top - hostRect.top + nameRect.height / 2
-    const sideRoom = Math.max(8, Math.min(localLeft, width - localRight) - 6)
-    maxTextWidth = Math.min(maxTextWidth, nameRect.width + sideRoom * 2)
-  }
-
-  const measuredWidth = context.measureText(profile.name).width
-  const viewportFit = Math.max(48, Math.min(textX - 10, width - 10 - textX) * 2)
-  const allowedWidth = Math.min(maxTextWidth, viewportFit)
-  if (measuredWidth > allowedWidth) {
-    fontSize *= allowedWidth / measuredWidth
-    context.font = `${font.weight} ${fontSize}px ${font.family}`
-  }
-
-  context.fillText(profile.name, textX, textY)
-
-  const step = Math.max(1, Math.round(Math.min(width, height) / 360))
-  const pixels = collectInkPixels(context.getImageData(0, 0, width, height), step)
+  const step = Math.max(1, Math.round(placement.size / 90))
+  const pixels = collectInkPixels(context.getImageData(0, 0, width, height), step).filter(
+    ([x, y]) => !pointHitsExclusion(x, y, layout.exclusions),
+  )
   shuffleInPlace(pixels)
 
-  const textCount =
-    pixels.length === 0 ? 0 : Math.min(particleCount, Math.max(pixels.length, Math.round(particleCount * 0.78)))
-  const jitter = 0.7 / Math.max(width, height)
+  if (pixels.length < 24) {
+    fillAmbientTargets(data, particleCount, width, height, layout.ambientExclusions)
+    return { data, textCount: 0 }
+  }
+
+  const textCount = Math.min(particleCount, Math.max(pixels.length, Math.round(particleCount * 0.72)))
+  const jitter = 0.45 / Math.max(width, height)
 
   for (let index = 0; index < particleCount; index += 1) {
     const offset = index * 4
@@ -120,23 +337,23 @@ export const sampleInkTextTargets = (
       continue
     }
 
-    data[offset] = Math.random()
-    data[offset + 1] = Math.random()
+    let ambientX = Math.random() * width
+    let ambientY = Math.random() * height
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      if (!pointHitsExclusion(ambientX, ambientY, layout.ambientExclusions)) {
+        break
+      }
+      ambientX = Math.random() * width
+      ambientY = Math.random() * height
+    }
+
+    data[offset] = ambientX / width
+    data[offset + 1] = ambientY / height
     data[offset + 2] = 0
     data[offset + 3] = Math.random()
   }
 
   return { data, textCount }
-}
-
-const fillAmbientTargets = (data: Float32Array, particleCount: number) => {
-  for (let index = 0; index < particleCount; index += 1) {
-    const offset = index * 4
-    data[offset] = Math.random()
-    data[offset + 1] = Math.random()
-    data[offset + 2] = 0
-    data[offset + 3] = Math.random()
-  }
 }
 
 export const waitForInkFont = async () => {
@@ -145,9 +362,8 @@ export const waitForInkFont = async () => {
   }
 
   try {
-    await document.fonts.load('500 72px "IBM Plex Sans"')
     await document.fonts.ready
   } catch {
-    // Canvas sampling falls back to the next available family.
+    // Layout can still be measured with the fallback face.
   }
 }

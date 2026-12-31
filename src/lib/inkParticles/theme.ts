@@ -25,6 +25,6 @@ export const readInkThemeColors = (): InkThemeColors => {
 
   return {
     ...ink,
-    opacity: dark ? 0.46 : 0.38,
+    opacity: dark ? 0.28 : 0.22,
   }
 }
