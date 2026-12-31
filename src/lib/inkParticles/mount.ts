@@ -193,7 +193,7 @@ const mountAnimatedInk = (host: HTMLElement) => {
     }
 
     const idle = now - pointerTracker.lastMotionAt() > IDLE_FORM_MS
-    const targetForm = idle && isHeroInkActive() ? 1 : 0
+    const targetForm = idle && heroActive ? 1 : 0
     form += (targetForm - form) * (targetForm > form ? 0.045 : 0.14)
     pointerTracker.decay()
     engine.draw(rawDt, now / 1000, pointerTracker.pointer, form)

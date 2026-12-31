@@ -7,12 +7,12 @@ import { PageIndicator } from '../components/PageIndicator'
 import { Stack } from '../components/Stack'
 import { pages, type PageId } from '../data/pages'
 import { usePageInk } from '../hooks/usePageInk'
-import { usePageNavigation } from '../hooks/usePageNavigation'
+import { usePageScroll } from '../hooks/usePageNavigation'
 
 const isPageId = (value: string): value is PageId => pages.some((page) => page.id === value)
 
 export const HomePage = () => {
-  const { activeId, scrollToPage } = usePageNavigation()
+  const { scrollToPage } = usePageScroll()
   const inkHostRef = useRef<HTMLDivElement>(null)
   usePageInk(inkHostRef)
 
@@ -48,7 +48,7 @@ export const HomePage = () => {
   return (
     <>
       <div ref={inkHostRef} className="page-ink" aria-hidden="true" />
-      <PageIndicator activeId={activeId} onSelect={scrollToPage} />
+      <PageIndicator onSelect={scrollToPage} />
       <main id="main">
         <Hero onScrollNext={handleScrollNext} />
         <Experience />
