@@ -4,7 +4,6 @@ export const uiCopy = {
   navHighlights: 'Work',
   navStack: 'Stack',
   navContact: 'Contact',
-  navBlog: 'Blog',
   navHome: 'Home',
   openMenu: 'Open menu',
   closeMenu: 'Close menu',

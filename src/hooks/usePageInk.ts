@@ -26,7 +26,7 @@ const scheduleAfterFirstPaint = (callback: () => void) => {
   }
 }
 
-export const useHeroInk = (hostRef: RefObject<HTMLDivElement | null>) => {
+export const usePageInk = (hostRef: RefObject<HTMLDivElement | null>) => {
   useEffect(() => {
     const host = hostRef.current
     if (!host) {

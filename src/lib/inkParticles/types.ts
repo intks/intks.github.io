@@ -32,6 +32,6 @@ export type InkEngine = {
   setTargets: (targets: InkTargets) => void
   setActiveCount: (count: number) => void
   draw: (dt: number, time: number, pointer: InkPointer, form: number) => void
-  drawSettled: () => void
+  drawSettled: (form?: number) => void
   dispose: () => void
 }

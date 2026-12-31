@@ -17,7 +17,7 @@ type HeaderProps = {
   pathname: string
 }
 
-type NavItemId = 'experience' | 'work' | 'stack' | 'contact' | 'blog'
+type NavItemId = 'experience' | 'work' | 'stack' | 'contact'
 
 type PillState = {
   left: number
@@ -54,11 +54,33 @@ const ThemeIcon = ({ theme }: { theme: 'light' | 'dark' }) => {
   )
 }
 
-const getActiveNavId = (pathname: string, onHome: boolean, activePageId: string): NavItemId | null => {
-  if (pathname.startsWith('/blog')) {
-    return 'blog'
-  }
+const BlogIcon = () => (
+  <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+    <path
+      d="M4.15 2.35h5.05L12 5.15v8.5H4.15z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M9.15 2.35V5.2H12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M6.05 8.05h4.15M6.05 10.25h2.85"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+    />
+  </svg>
+)
 
+const getActiveNavId = (onHome: boolean, activePageId: string): NavItemId | null => {
   if (!onHome || activePageId === 'top') {
     return null
   }
@@ -86,15 +108,15 @@ export const Header = ({ pathname }: HeaderProps) => {
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const onHome = isHomePath(pathname)
   const activePageId = useActivePageId(onHome)
-  const activeNavId = getActiveNavId(pathname, onHome, activePageId)
+  const activeNavId = getActiveNavId(onHome, activePageId)
 
   const navItems = [
     { id: 'experience', href: onHome ? '#experience' : '/#experience', label: uiCopy.navExperience },
     { id: 'work', href: onHome ? '#highlights' : '/#highlights', label: uiCopy.navHighlights },
     { id: 'stack', href: onHome ? '#stack' : '/#stack', label: uiCopy.navStack },
-    { id: 'blog', href: '/blog', label: uiCopy.navBlog },
     { id: 'contact', href: onHome ? '#contact' : '/#contact', label: uiCopy.navContact },
   ] as const
+  const blogActive = pathname.startsWith('/blog')
 
   const updatePill = useCallback(() => {
     const nav = navRef.current
@@ -233,14 +255,16 @@ export const Header = ({ pathname }: HeaderProps) => {
         </nav>
 
         <div className="nav-actions">
+          <span className="nav-divider" aria-hidden="true" />
           <AppLink
             href="/blog"
-            className="nav-link nav-blog-quick"
-            ariaCurrent={pathname.startsWith('/blog') ? 'page' : undefined}
+            className={`nav-icon-btn nav-blog-btn${blogActive ? ' is-active' : ''}`}
+            ariaLabel="Blog"
+            ariaCurrent={blogActive ? 'page' : undefined}
+            title="Blog"
           >
-            {uiCopy.navBlog}
+            <BlogIcon />
           </AppLink>
-          <span className="nav-divider" aria-hidden="true" />
           <button
             type="button"
             onClick={toggleTheme}

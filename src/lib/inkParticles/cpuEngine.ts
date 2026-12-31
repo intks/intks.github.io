@@ -208,7 +208,7 @@ export const createCpuInkEngine = (
       }
       render(form)
     },
-    drawSettled: () => {
+    drawSettled: (form = 1) => {
       if (disposed) {
         return
       }
@@ -218,7 +218,7 @@ export const createCpuInkEngine = (
         particle.vx = 0
         particle.vy = 0
       }
-      render(1)
+      render(form)
     },
     dispose: () => {
       disposed = true

@@ -9,6 +9,7 @@ type AppLinkProps = {
   ariaLabel?: string
   ariaCurrent?: 'page'
   dataNavId?: string
+  title?: string
 }
 
 export const AppLink = ({
@@ -19,6 +20,7 @@ export const AppLink = ({
   ariaLabel,
   ariaCurrent,
   dataNavId,
+  title,
 }: AppLinkProps) => {
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
@@ -41,6 +43,7 @@ export const AppLink = ({
       aria-label={ariaLabel}
       aria-current={ariaCurrent}
       data-nav-id={dataNavId}
+      title={title}
       onClick={handleClick}
     >
       {children}

@@ -18,13 +18,15 @@ const parseHex = (value: string) => {
   }
 }
 
-export const readInkThemeColors = (): InkThemeColors => {
+export const readInkThemeColors = (heroActive = true): InkThemeColors => {
   const styles = getComputedStyle(document.documentElement)
   const ink = parseHex(styles.getPropertyValue('--ink')) ?? { r: 0.1, g: 0.1, b: 0.09 }
   const dark = document.documentElement.dataset.theme === 'dark'
+  const heroOpacity = dark ? 0.28 : 0.22
+  const pageOpacity = dark ? 0.18 : 0.16
 
   return {
     ...ink,
-    opacity: dark ? 0.28 : 0.22,
+    opacity: heroActive ? heroOpacity : pageOpacity,
   }
 }

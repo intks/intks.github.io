@@ -122,18 +122,24 @@ a {
   padding-bottom: 4.5rem;
 }
 
-.hero-ink {
-  position: absolute;
+.page-ink {
+  position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
-.hero-ink canvas {
+.page-ink canvas {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+#main,
+.snap-page {
+  position: relative;
+  z-index: 1;
 }
 
 .snap-page-hero .site-shell,
@@ -403,14 +409,14 @@ a {
   margin-left: 0.2rem;
 }
 
-.nav-blog-quick {
-  padding: 0.32rem 0.5rem;
-  border-radius: 999px;
-  font-size: 13px;
+.nav-blog-btn {
+  color: var(--muted);
 }
 
-.nav-blog-quick[aria-current="page"] {
-  background: color-mix(in srgb, var(--ink) 7.5%, transparent);
+.nav-blog-btn.is-active,
+.nav-blog-btn[aria-current="page"] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .nav-divider {
@@ -900,7 +906,6 @@ a {
     display: flex;
   }
 
-  .nav-blog-quick,
   .nav-menu-btn,
   .nav-sheet,
   .nav-backdrop {
