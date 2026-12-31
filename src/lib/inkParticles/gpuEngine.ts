@@ -296,7 +296,7 @@ export const createGpuInkEngine = (
       simulate(dt, time, pointer, form)
       renderParticles(form)
     },
-    drawSettled: () => {
+    drawSettled: (form = 1) => {
       if (disposed || gl.isContextLost()) {
         return
       }
@@ -313,7 +313,7 @@ export const createGpuInkEngine = (
       uploadTexture(positions.textures[0], settled)
       uploadTexture(positions.textures[1], settled)
       positions.readIndex = 0
-      renderParticles(1)
+      renderParticles(form)
     },
     dispose: () => {
       disposed = true

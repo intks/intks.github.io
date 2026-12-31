@@ -83,8 +83,30 @@ const markBox = (placement: MarkPlacement): Rect => ({
   bottom: placement.y + placement.size / 2,
 })
 
-const collectHeroExclusions = (host: HTMLElement, hostRect: DOMRect) => {
-  const hero = host.parentElement
+export const isHeroInkActive = () => {
+  const hero = document.querySelector('.snap-page-hero')
+  if (!(hero instanceof HTMLElement)) {
+    return false
+  }
+
+  const rect = hero.getBoundingClientRect()
+  const midpoint = window.innerHeight * 0.5
+  return rect.top < midpoint && rect.bottom > midpoint
+}
+
+const collectVisibleContentRects = (hostRect: DOMRect) => {
+  const sections = Array.from(document.querySelectorAll('.snap-page'))
+  return sections
+    .filter((section): section is HTMLElement => section instanceof HTMLElement)
+    .filter((section) => {
+      const rect = section.getBoundingClientRect()
+      return rect.bottom > 0 && rect.top < window.innerHeight
+    })
+    .map((section) => readLocalRect(section.querySelector('.site-shell'), hostRect))
+}
+
+const collectHeroExclusions = (hostRect: DOMRect) => {
+  const hero = document.querySelector('.snap-page-hero')
   const kicker = hero?.querySelector('.hero-kicker') ?? null
   const name = hero?.querySelector('.hero-name') ?? null
   const lead = hero?.querySelector('.hero-lead') ?? null
@@ -125,9 +147,26 @@ const collectHeroExclusions = (host: HTMLElement, hostRect: DOMRect) => {
   }
 }
 
+const collectPageChromeExclusions = (hostRect: DOMRect) => {
+  const pageIndicator = readLocalRect(document.querySelector('.page-indicator'), hostRect)
+  const navDock = readLocalRect(document.querySelector('.nav-dock'), hostRect)
+
+  return [pageIndicator, navDock]
+    .filter((rect): rect is Rect => rect !== null)
+    .map((rect) => expandRect(rect, MARK_PADDING))
+}
+
+const collectPageContentRects = (hostRect: DOMRect) =>
+  collectVisibleContentRects(hostRect)
+    .filter((rect): rect is Rect => rect !== null)
+    .map((rect) => expandRect(rect, 10))
+
 export const readInkExclusionRects = (host: HTMLElement) => {
   const hostRect = host.getBoundingClientRect()
-  return collectHeroExclusions(host, hostRect).ambientExclusions
+  if (!isHeroInkActive()) {
+    return collectPageChromeExclusions(hostRect)
+  }
+  return collectHeroExclusions(hostRect).ambientExclusions
 }
 
 const chooseDesktopPlacement = (
@@ -253,6 +292,7 @@ const fillAmbientTargets = (
   width: number,
   height: number,
   exclusions: Rect[],
+  sparseRects: Rect[] = [],
 ) => {
   for (let index = 0; index < particleCount; index += 1) {
     const offset = index * 4
@@ -260,7 +300,9 @@ const fillAmbientTargets = (
     let y = Math.random() * height
 
     for (let attempt = 0; attempt < 8; attempt += 1) {
-      if (!pointHitsExclusion(x, y, exclusions)) {
+      const blocked = pointHitsExclusion(x, y, exclusions)
+      const sparseHit = pointHitsExclusion(x, y, sparseRects) && Math.random() > 0.38
+      if (!blocked && !sparseHit) {
         break
       }
       x = Math.random() * width
@@ -297,7 +339,19 @@ export const sampleInkTextTargets = (
   }
 
   const hostRect = host.getBoundingClientRect()
-  const layout = collectHeroExclusions(host, hostRect)
+  if (!isHeroInkActive()) {
+    fillAmbientTargets(
+      data,
+      particleCount,
+      width,
+      height,
+      collectPageChromeExclusions(hostRect),
+      collectPageContentRects(hostRect),
+    )
+    return { data, textCount: 0 }
+  }
+
+  const layout = collectHeroExclusions(hostRect)
   const placement =
     width >= WIDE_BREAKPOINT
       ? chooseDesktopPlacement(width, height, layout.textBlock, layout.pageIndicator, layout.scrollCue)

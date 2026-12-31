@@ -2,12 +2,13 @@ import { createCpuInkEngine } from './cpuEngine'
 import { createGpuInkEngine } from './gpuEngine'
 import { chooseInkQuality, lowerInkQuality } from './quality'
 import { mountStaticInkFallback } from './staticFallback'
-import { sampleInkTextTargets, waitForInkFont } from './textTargets'
+import { isHeroInkActive, sampleInkTextTargets, waitForInkFont } from './textTargets'
 import { readInkThemeColors } from './theme'
 import type { InkPointer, InkQuality } from './types'
 
 const IDLE_FORM_MS = 2800
 const LAYOUT_SETTLE_MS = 800
+const RESIZE_DEBOUNCE_MS = 120
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION_QUERY).matches
@@ -54,7 +55,7 @@ const createPointerTracker = (host: HTMLElement) => {
   window.addEventListener('pointerdown', handlePointerDown, { passive: true })
   window.addEventListener('pointerup', handlePointerMove, { passive: true })
   window.addEventListener('pointercancel', handlePointerLeave, { passive: true })
-  document.addEventListener('pointerleave', handlePointerLeave)
+  document.addEventListener('pointerleave', handlePointerLeave, { passive: true })
 
   return {
     pointer,
@@ -139,7 +140,7 @@ const mountAnimatedInk = (host: HTMLElement) => {
     }
     const count = host.dataset.inkMode === 'cpu' ? quality.cpuCount : quality.particleCount
     engine.setTargets(sampleInkTextTargets(host, count))
-    engine.setTheme(readInkThemeColors())
+    engine.setTheme(readInkThemeColors(isHeroInkActive()))
   }
 
   applyTargets()
@@ -192,7 +193,7 @@ const mountAnimatedInk = (host: HTMLElement) => {
     }
 
     const idle = now - pointerTracker.lastMotionAt() > IDLE_FORM_MS
-    const targetForm = idle ? 1 : 0
+    const targetForm = idle && isHeroInkActive() ? 1 : 0
     form += (targetForm - form) * (targetForm > form ? 0.045 : 0.14)
     pointerTracker.decay()
     engine.draw(rawDt, now / 1000, pointerTracker.pointer, form)
@@ -216,23 +217,44 @@ const mountAnimatedInk = (host: HTMLElement) => {
     stopLoop()
   }
 
+  let resizeTimer = 0
+  let heroActive = isHeroInkActive()
+
+  const scheduleResize = () => {
+    window.clearTimeout(resizeTimer)
+    resizeTimer = window.setTimeout(() => {
+      engine?.resize()
+      applyTargets()
+    }, RESIZE_DEBOUNCE_MS)
+  }
+
   const resizeObserver = new ResizeObserver(() => {
-    engine?.resize()
-    applyTargets()
+    scheduleResize()
   })
   resizeObserver.observe(host)
 
-  const intersectionObserver = new IntersectionObserver(
-    (entries) => {
-      visible = entries.some((entry) => entry.isIntersecting)
-      syncPlayback()
+  const syncHeroSection = () => {
+    const nextHeroActive = isHeroInkActive()
+    if (nextHeroActive === heroActive) {
+      return
+    }
+    heroActive = nextHeroActive
+    applyTargets()
+  }
+
+  const heroObserver = new IntersectionObserver(
+    () => {
+      syncHeroSection()
     },
-    { threshold: 0.08 },
+    { threshold: [0.35, 0.5, 0.65] },
   )
-  intersectionObserver.observe(host)
+  const heroSection = document.querySelector('.snap-page-hero')
+  if (heroSection) {
+    heroObserver.observe(heroSection)
+  }
 
   const themeObserver = new MutationObserver(() => {
-    engine?.setTheme(readInkThemeColors())
+    engine?.setTheme(readInkThemeColors(isHeroInkActive()))
   })
   themeObserver.observe(document.documentElement, {
     attributes: true,
@@ -260,6 +282,8 @@ const mountAnimatedInk = (host: HTMLElement) => {
   }
 
   document.addEventListener('visibilitychange', handleVisibility)
+  window.addEventListener('resize', scheduleResize)
+  window.visualViewport?.addEventListener('resize', scheduleResize)
   canvas.addEventListener('webglcontextlost', handleContextLost)
   canvas.addEventListener('webglcontextrestored', handleContextRestored)
 
@@ -268,12 +292,15 @@ const mountAnimatedInk = (host: HTMLElement) => {
   return () => {
     disposed = true
     window.clearTimeout(settleTimer)
+    window.clearTimeout(resizeTimer)
     stopLoop()
     pointerTracker.dispose()
     resizeObserver.disconnect()
-    intersectionObserver.disconnect()
+    heroObserver.disconnect()
     themeObserver.disconnect()
     document.removeEventListener('visibilitychange', handleVisibility)
+    window.removeEventListener('resize', scheduleResize)
+    window.visualViewport?.removeEventListener('resize', scheduleResize)
     canvas.removeEventListener('webglcontextlost', handleContextLost)
     canvas.removeEventListener('webglcontextrestored', handleContextRestored)
     engine?.dispose()
@@ -299,8 +326,8 @@ const mountReducedMotionInk = (host: HTMLElement) => {
   const drawStatic = () => {
     const count = host.dataset.inkMode?.startsWith('cpu') ? quality.cpuCount : quality.particleCount
     engine.setTargets(sampleInkTextTargets(host, count))
-    engine.setTheme(readInkThemeColors())
-    engine.drawSettled()
+    engine.setTheme(readInkThemeColors(isHeroInkActive()))
+    engine.drawSettled(isHeroInkActive() ? 1 : 0)
   }
 
   drawStatic()
@@ -311,25 +338,57 @@ const mountReducedMotionInk = (host: HTMLElement) => {
     drawStatic()
   }, LAYOUT_SETTLE_MS)
 
+  let resizeTimer = 0
+  let heroActive = isHeroInkActive()
+
+  const scheduleResize = () => {
+    window.clearTimeout(resizeTimer)
+    resizeTimer = window.setTimeout(() => {
+      engine.resize()
+      drawStatic()
+    }, RESIZE_DEBOUNCE_MS)
+  }
+
   const resizeObserver = new ResizeObserver(() => {
-    engine.resize()
-    drawStatic()
+    scheduleResize()
   })
   resizeObserver.observe(host)
 
+  const heroObserver = new IntersectionObserver(
+    () => {
+      const nextHeroActive = isHeroInkActive()
+      if (nextHeroActive === heroActive) {
+        return
+      }
+      heroActive = nextHeroActive
+      drawStatic()
+    },
+    { threshold: [0.35, 0.5, 0.65] },
+  )
+  const heroSection = document.querySelector('.snap-page-hero')
+  if (heroSection) {
+    heroObserver.observe(heroSection)
+  }
+
   const themeObserver = new MutationObserver(() => {
-    engine.setTheme(readInkThemeColors())
-    engine.drawSettled()
+    drawStatic()
   })
   themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['data-theme'],
   })
 
+  window.addEventListener('resize', scheduleResize)
+  window.visualViewport?.addEventListener('resize', scheduleResize)
+
   return () => {
     window.clearTimeout(settleTimer)
+    window.clearTimeout(resizeTimer)
     resizeObserver.disconnect()
+    heroObserver.disconnect()
     themeObserver.disconnect()
+    window.removeEventListener('resize', scheduleResize)
+    window.visualViewport?.removeEventListener('resize', scheduleResize)
     engine.dispose()
     host.replaceChildren()
     delete host.dataset.inkMode

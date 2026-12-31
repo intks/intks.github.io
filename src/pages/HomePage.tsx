@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Contact } from '../components/Contact'
 import { Experience } from '../components/Experience'
 import { Hero } from '../components/Hero'
@@ -6,12 +6,15 @@ import { Highlights } from '../components/Highlights'
 import { PageIndicator } from '../components/PageIndicator'
 import { Stack } from '../components/Stack'
 import { pages, type PageId } from '../data/pages'
+import { usePageInk } from '../hooks/usePageInk'
 import { usePageNavigation } from '../hooks/usePageNavigation'
 
 const isPageId = (value: string): value is PageId => pages.some((page) => page.id === value)
 
 export const HomePage = () => {
   const { activeId, scrollToPage } = usePageNavigation()
+  const inkHostRef = useRef<HTMLDivElement>(null)
+  usePageInk(inkHostRef)
 
   useEffect(() => {
     document.documentElement.dataset.scroll = 'snap'
@@ -44,6 +47,7 @@ export const HomePage = () => {
 
   return (
     <>
+      <div ref={inkHostRef} className="page-ink" aria-hidden="true" />
       <PageIndicator activeId={activeId} onSelect={scrollToPage} />
       <main id="main">
         <Hero onScrollNext={handleScrollNext} />
