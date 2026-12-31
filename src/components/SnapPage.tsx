@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { useReveal } from '../hooks/useReveal'
 
 type SnapPageProps = {
   id: string
@@ -8,11 +7,10 @@ type SnapPageProps = {
 }
 
 export const SnapPage = ({ id, children, className = '' }: SnapPageProps) => {
-  const revealRef = useReveal<HTMLElement>()
-  const pageClassName = ['snap-page', 'reveal', className].filter(Boolean).join(' ')
+  const pageClassName = ['snap-page', className].filter(Boolean).join(' ')
 
   return (
-    <section id={id} ref={revealRef} className={pageClassName}>
+    <section id={id} className={pageClassName}>
       <div className="site-shell snap-page-inner">{children}</div>
     </section>
   )

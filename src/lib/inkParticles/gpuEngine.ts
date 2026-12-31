@@ -207,7 +207,6 @@ export const createGpuInkEngine = (
   }
 
   const renderParticles = (form: number) => {
-    dpr = resizeInkCanvas(canvas, host, quality.dprCap)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.clearColor(0, 0, 0, 0)

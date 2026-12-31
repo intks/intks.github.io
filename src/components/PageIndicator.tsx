@@ -1,11 +1,13 @@
 import { pages, type PageId } from '../data/pages'
+import { useActivePageId } from '../hooks/usePageNavigation'
 
 type PageIndicatorProps = {
-  activeId: PageId
   onSelect: (id: PageId) => void
 }
 
-export const PageIndicator = ({ activeId, onSelect }: PageIndicatorProps) => {
+export const PageIndicator = ({ onSelect }: PageIndicatorProps) => {
+  const activeId = useActivePageId(true)
+
   return (
     <nav className="page-indicator" aria-label="Pages">
       {pages.map((page) => {

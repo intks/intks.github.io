@@ -99,7 +99,6 @@ export const createCpuInkEngine = (
   }
 
   const render = (form: number) => {
-    dpr = resizeInkCanvas(canvas, host, quality.dprCap)
     packParticles()
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     gl.viewport(0, 0, canvas.width, canvas.height)

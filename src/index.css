@@ -30,12 +30,14 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   height: 100%;
 }
 
 html[data-scroll="snap"] {
   scroll-snap-type: y mandatory;
+  scroll-behavior: auto;
+  overscroll-behavior-y: none;
 }
 
 html[data-scroll="page"] {
@@ -106,6 +108,7 @@ a {
 }
 
 .snap-page {
+  min-height: 100svh;
   min-height: 100dvh;
   scroll-snap-align: start;
   scroll-snap-stop: normal;
@@ -550,18 +553,22 @@ a {
   transform: translateY(6px);
 }
 
+.stagger.is-visible > *,
 .reveal.is-visible .stagger > * {
   animation: rise-in 520ms ease forwards;
 }
 
+.stagger.is-visible > *:nth-child(1),
 .reveal.is-visible .stagger > *:nth-child(1) {
   animation-delay: 30ms;
 }
 
+.stagger.is-visible > *:nth-child(2),
 .reveal.is-visible .stagger > *:nth-child(2) {
   animation-delay: 90ms;
 }
 
+.stagger.is-visible > *:nth-child(3),
 .reveal.is-visible .stagger > *:nth-child(3) {
   animation-delay: 150ms;
 }
@@ -864,6 +871,7 @@ a {
 
   .reveal,
   .stagger > *,
+  .stagger.is-visible > *,
   .reveal.is-visible .stagger > * {
     opacity: 1;
     transform: none;
@@ -910,6 +918,24 @@ a {
   .nav-sheet,
   .nav-backdrop {
     display: none;
+  }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .nav-dock {
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent),
+      0 6px 16px color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+
+  [data-theme="dark"] .nav-dock {
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, #fff 5%, transparent),
+      0 8px 18px color-mix(in srgb, #000 32%, transparent);
   }
 }
 
